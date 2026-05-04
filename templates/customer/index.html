@@ -1,0 +1,138 @@
+{% extends "customer/base.html" %}
+
+{% block title %}首页 - 优惠券联盟{% endblock %}
+{% block page_title %}优惠券联盟{% endblock %}
+
+{% block content %}
+{% if current_user.is_authenticated %}
+<div class="welcome-banner">
+    <h3>你好，{{ current_user.nickname or '用户' }} 👋</h3>
+    <p>发现附近优惠，省钱小助手已上线</p>
+</div>
+{% else %}
+<div class="welcome-banner">
+    <h3>欢迎来到优惠券联盟 🎉</h3>
+    <p>学校周边商家联合优惠，登录领取更多福利</p>
+</div>
+{% endif %}
+
+<div class="claim-box">
+    <h6 class="mb-3"><i class="bi bi-ticket-perforated me-2" style="color: #667eea;"></i>领取券码</h6>
+    <form method="POST" action="{{ url_for('customer_claim') }}">
+        <div class="mb-3">
+            <input type="text" class="form-control" name="code" placeholder="输入券码，如：ABCD-EFGH-IJKL" required style="text-transform: uppercase;">
+        </div>
+        {% if current_user.is_authenticated %}
+        <button type="submit" class="btn-claim">立即领取</button>
+        {% else %}
+        <a href="{{ url_for('customer_login') }}" class="btn-claim d-block text-center text-decoration-none">登录后领取</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if public_coupons %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="mb-0"><i class="bi bi-fire me-2" style="color: #ff6b6b;"></i>热门活动</h6>
+    <a href="{{ url_for('customer_coupons') }}" class="text-decoration-none" style="color: #667eea; font-size: 14px;">查看全部 <i class="bi bi-chevron-right"></i></a>
+</div>
+
+{% for coupon in public_coupons[:5] %}
+<div class="coupon-card">
+    <div class="row g-0">
+        <div class="col-4">
+            <div class="coupon-left">
+                {% if coupon.discount_type == 'percentage' %}
+                <div class="coupon-value">{{ coupon.discount_value }}<span class="coupon-unit">折</span></div>
+                {% else %}
+                <div class="coupon-value">¥{{ coupon.discount_value|int }}</div>
+                {% if coupon.min_amount > 0 %}
+                <div class="coupon-condition">满{{ coupon.min_amount|int }}可用</div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-8">
+            <div class="coupon-right">
+                <div class="shop-name">{{ coupon.issuer.name }}</div>
+                <div class="coupon-desc">{{ coupon.description or coupon.get_discount_display() }}</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="coupon-expire">
+                        {% if coupon.expires_at %}
+                        有效期至 {{ coupon.expires_at.strftime('%m-%d') }}
+                        {% else %}
+                        永久有效
+                        {% endif %}
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('customer_claim_public', coupon_id=coupon.id) }}" class="coupon-btn">领取</a>
+                    {% else %}
+                    <a href="{{ url_for('customer_login') }}" class="coupon-btn">登录领取</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if shops %}
+<div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+    <h6 class="mb-0"><i class="bi bi-shop me-2" style="color: #51cf66;"></i>联盟商家</h6>
+    <a href="{{ url_for('customer_shops') }}" class="text-decoration-none" style="color: #667eea; font-size: 14px;">查看全部 <i class="bi bi-chevron-right"></i></a>
+</div>
+
+{% for shop in shops[:5] %}
+<div class="shop-card">
+    <div class="shop-title">{{ shop.name }}</div>
+    <div class="shop-info"><i class="bi bi-geo-alt me-1"></i> {{ shop.address or '暂无地址' }}</div>
+    <div class="shop-info"><i class="bi bi-telephone me-1"></i> {{ shop.phone or '暂无电话' }}</div>
+    <div class="shop-hours"><i class="bi bi-clock me-1"></i> {{ shop.business_hours or '暂无营业时间' }}</div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if current_user.is_authenticated and my_coupons %}
+<div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+    <h6 class="mb-0"><i class="bi bi-wallet2 me-2" style="color: #667eea;"></i>我的可用券</h6>
+    <a href="{{ url_for('customer_my_coupons') }}" class="text-decoration-none" style="color: #667eea; font-size: 14px;">查看全部 <i class="bi bi-chevron-right"></i></a>
+</div>
+
+{% for cc in my_coupons[:3] %}
+<div class="coupon-card">
+    <div class="row g-0">
+        <div class="col-4">
+            <div class="coupon-left">
+                {% set coupon = cc.coupon %}
+                {% if coupon.discount_type == 'percentage' %}
+                <div class="coupon-value">{{ coupon.discount_value }}<span class="coupon-unit">折</span></div>
+                {% else %}
+                <div class="coupon-value">¥{{ coupon.discount_value|int }}</div>
+                {% if coupon.min_amount > 0 %}
+                <div class="coupon-condition">满{{ coupon.min_amount|int }}可用</div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-8">
+            <div class="coupon-right">
+                <div class="shop-name">{{ coupon.issuer.name }}</div>
+                <div class="coupon-desc">券码：<span class="coupon-code">{{ coupon.code }}</span></div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="coupon-expire">
+                        {% if coupon.expires_at %}
+                        有效期至 {{ coupon.expires_at.strftime('%m-%d') }}
+                        {% else %}
+                        永久有效
+                        {% endif %}
+                    </div>
+                    <span class="badge bg-success">可用</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% endblock %}

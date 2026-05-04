@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}核销券码 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">核销券码</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">输入顾客提供的券码进行核销。只有其他联盟店铺发放的券码可以在此核销。</p>
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="code" class="form-label"><strong>券码</strong></label>
+                        <input type="text" class="form-control form-control-lg" id="code" name="code" required placeholder="输入券码，如：ABCD-EFGH-IJKL" style="text-transform: uppercase;">
+                        <small class="text-muted">券码格式：XXXX-XXXX-XXXX，不区分大小写</small>
+                    </div>
+                    <div class="mb-4">
+                        <label for="original_amount" class="form-label"><strong>消费原价（元）</strong></label>
+                        <input type="number" class="form-control form-control-lg" id="original_amount" name="original_amount" step="0.01" min="0" required placeholder="例如：88.50">
+                        <small class="text-muted">系统将根据券码类型自动计算优惠</small>
+                    </div>
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">备注（可选）</label>
+                        <input type="text" class="form-control" id="notes" name="notes" placeholder="消费备注">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <strong>确认核销</strong>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning mt-3">
+            <strong>注意：</strong>
+            <ul class="mb-0 mt-2">
+                <li>只能核销<strong>其他店铺</strong>发放的券码</li>
+                <li>券码一经核销，<strong>不可撤销</strong></li>
+                <li>系统会根据券码类型自动计算优惠金额</li>
+            </ul>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">优惠券类型说明</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <strong>满减券</strong>
+                        <p class="text-muted small mb-0">如"满100减20"，消费满100元立减20元</p>
+                    </div>
+                    <div class="col-6">
+                        <strong>折扣券</strong>
+                        <p class="text-muted small mb-0">如"8折"，消费原价打8折</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('code').addEventListener('input', function(e) {
+    this.value = this.value.toUpperCase();
+});
+</script>
+{% endblock %}

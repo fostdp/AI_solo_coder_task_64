@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}生成券码 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">生成券码</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">生成的券码可以打印或直接告诉顾客，顾客凭券码可到联盟内其他店铺消费使用。</p>
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="quantity" class="form-label">生成数量</label>
+                            <select class="form-select" id="quantity" name="quantity">
+                                <option value="5">5 张</option>
+                                <option value="10" selected>10 张</option>
+                                <option value="20">20 张</option>
+                                <option value="50">50 张</option>
+                                <option value="100">100 张</option>
+                            </select>
+                            <small class="text-muted">一次最多生成100张</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="days_valid" class="form-label">有效天数</label>
+                            <select class="form-select" id="days_valid" name="days_valid">
+                                <option value="7">7 天</option>
+                                <option value="15">15 天</option>
+                                <option value="30" selected>30 天</option>
+                                <option value="60">60 天</option>
+                                <option value="90">90 天</option>
+                                <option value="0">永久有效</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">优惠设置</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="discount_type" class="form-label">优惠类型</label>
+                                    <select class="form-select" id="discount_type" name="discount_type">
+                                        <option value="fixed" selected>满减</option>
+                                        <option value="percentage">折扣</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="max_uses" class="form-label">最大使用次数</label>
+                                    <select class="form-select" id="max_uses" name="max_uses">
+                                        <option value="1" selected>1次（一次性）</option>
+                                        <option value="5">5次</option>
+                                        <option value="10">10次</option>
+                                        <option value="0">不限制</option>
+                                    </select>
+                                    <small class="text-muted">每个券码可被使用的次数</small>
+                                </div>
+                            </div>
+                            
+                            <div id="fixed_fields">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="min_amount" class="form-label">消费门槛（元）</label>
+                                        <input type="number" class="form-control" id="min_amount" name="min_amount" step="0.01" min="0" value="0" placeholder="0表示无门槛">
+                                        <small class="text-muted">满多少可用，0表示无门槛</small>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="discount_value" class="form-label">减多少（元）</label>
+                                        <input type="number" class="form-control" id="discount_value" name="discount_value" step="0.01" min="0" placeholder="例如：10">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="percentage_fields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="min_amount_percent" class="form-label">消费门槛（元）</label>
+                                        <input type="number" class="form-control" id="min_amount_percent" name="min_amount" step="0.01" min="0" value="0" placeholder="0表示无门槛">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="discount_value_percent" class="form-label">打几折</label>
+                                        <select class="form-select" id="discount_value_percent" name="discount_value">
+                                            <option value="9">9折</option>
+                                            <option value="8.5">8.5折</option>
+                                            <option value="8" selected>8折</option>
+                                            <option value="7.5">7.5折</option>
+                                            <option value="7">7折</option>
+                                            <option value="6">6折</option>
+                                            <option value="5">5折</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">活动设置</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_public" name="is_public">
+                                <label class="form-check-label" for="is_public">
+                                    <strong>设为公开活动</strong>
+                                </label>
+                                <br>
+                                <small class="text-muted">勾选后，顾客可以在活动页面看到并领取这些券码</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">活动说明</label>
+                                <input type="text" class="form-control" id="description" name="description" placeholder="例如：新店开业特惠、周末特别活动">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <strong>生成券码</strong>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('discount_type').addEventListener('change', function() {
+    const type = this.value;
+    if (type === 'fixed') {
+        document.getElementById('fixed_fields').style.display = 'block';
+        document.getElementById('percentage_fields').style.display = 'none';
+    } else {
+        document.getElementById('fixed_fields').style.display = 'none';
+        document.getElementById('percentage_fields').style.display = 'block';
+    }
+});
+</script>
+{% endblock %}

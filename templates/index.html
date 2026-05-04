@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>欢迎回来，{{ current_user.name }}</h2>
+        <p class="text-muted">跨店优惠券共享系统</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">累计发放</h5>
+                <h2 class="mb-0">{{ total_issued }}</h2>
+                <small>张券码</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">我发放的已被核销</h5>
+                <h2 class="mb-0">{{ my_coupons_redeemed }}</h2>
+                <small>张</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">我核销的</h5>
+                <h2 class="mb-0">{{ total_redeemed_by_me }}</h2>
+                <small>张其他店券码</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">快速操作</h5>
+                <div class="mt-2">
+                    <a href="{{ url_for('generate') }}" class="btn btn-sm btn-light me-2">生成券码</a>
+                    <a href="{{ url_for('redeem') }}" class="btn btn-sm btn-light">核销券码</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">最近发放的券码</h5>
+                <a href="{{ url_for('my_coupons') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if issued_coupons %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>券码</th>
+                                <th>优惠</th>
+                                <th>状态</th>
+                                <th>生成时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for coupon in issued_coupons %}
+                            <tr>
+                                <td class="coupon-code">{{ coupon.code }}</td>
+                                <td>{{ coupon.discount or '-' }}</td>
+                                <td>
+                                    {% if coupon.is_used() %}
+                                    <span class="badge bg-secondary">已使用</span>
+                                    {% elif coupon.is_expired() %}
+                                    <span class="badge bg-danger">已过期</span>
+                                    {% else %}
+                                    <span class="badge bg-success">有效</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ coupon.created_at.strftime('%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无发放记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">最近核销记录</h5>
+                <a href="{{ url_for('redeem_history') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_redemptions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>券码</th>
+                                <th>发券店铺</th>
+                                <th>金额</th>
+                                <th>核销时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent_redemptions %}
+                            <tr>
+                                <td class="coupon-code">{{ r.coupon.code }}</td>
+                                <td>{{ r.coupon.issuer.name }}</td>
+                                <td>¥{{ "%.2f"|format(r.amount) if r.amount else '-' }}</td>
+                                <td>{{ r.redeemed_at.strftime('%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无核销记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

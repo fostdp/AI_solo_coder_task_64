@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">店主登录</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">用户名</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">登录</button>
+                </form>
+                <hr>
+                <p class="text-center mb-0">
+                    还没有账号？<a href="{{ url_for('register') }}">立即注册</a>
+                </p>
+            </div>
+        </div>
+        <div class="alert alert-info mt-3">
+            <strong>演示账号：</strong><br>
+            奶茶店A: milktea_a / 123456<br>
+            汉堡店B: burger_b / 123456<br>
+            水果店C: fruit_c / 123456
+        </div>
+    </div>
+</div>
+{% endblock %}

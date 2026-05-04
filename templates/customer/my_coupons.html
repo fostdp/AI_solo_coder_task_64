@@ -1,0 +1,93 @@
+{% extends "customer/base.html" %}
+
+{% block title %}我的券 - 优惠券联盟{% endblock %}
+{% block page_title %}我的优惠券{% endblock %}
+
+{% block content %}
+{% if not current_user.is_authenticated %}
+<div class="text-center py-5">
+    <i class="bi bi-person-x" style="font-size: 64px; color: #ccc;"></i>
+    <p class="text-muted mt-3">请先登录查看您的优惠券</p>
+    <a href="{{ url_for('customer_login') }}" class="btn text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        立即登录
+    </a>
+</div>
+{% else %}
+<div class="tab-nav">
+    <a href="{{ url_for('customer_my_coupons', status='available') }}" class="tab-item {% if current_status == 'available' %}active{% endif %}">
+        可用
+    </a>
+    <a href="{{ url_for('customer_my_coupons', status='used') }}" class="tab-item {% if current_status == 'used' %}active{% endif %}">
+        已使用
+    </a>
+    <a href="{{ url_for('customer_my_coupons', status='expired') }}" class="tab-item {% if current_status == 'expired' %}active{% endif %}">
+        已过期
+    </a>
+</div>
+
+{% if customer_coupons %}
+{% for cc in customer_coupons %}
+{% set coupon = cc.coupon %}
+<div class="coupon-card {% if current_status == 'used' %}used{% elif current_status == 'expired' %}expired{% endif %}">
+    <div class="row g-0">
+        <div class="col-4">
+            <div class="coupon-left">
+                {% if coupon.discount_type == 'percentage' %}
+                <div class="coupon-value">{{ coupon.discount_value }}<span class="coupon-unit">折</span></div>
+                {% else %}
+                <div class="coupon-value">¥{{ coupon.discount_value|int }}</div>
+                {% if coupon.min_amount > 0 %}
+                <div class="coupon-condition">满{{ coupon.min_amount|int }}可用</div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-8">
+            <div class="coupon-right">
+                <div class="shop-name">{{ coupon.issuer.name }}</div>
+                <div class="coupon-desc">
+                    券码：<span class="coupon-code">{{ coupon.code }}</span>
+                </div>
+                <div class="coupon-desc">{{ coupon.get_discount_display() }}</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="coupon-expire">
+                        {% if coupon.expires_at %}
+                        有效期至 {{ coupon.expires_at.strftime('%Y-%m-%d') }}
+                        {% else %}
+                        永久有效
+                        {% endif %}
+                    </div>
+                    {% if current_status == 'available' %}
+                    <span class="badge bg-success">可用</span>
+                    {% elif current_status == 'used' %}
+                    <span class="badge bg-secondary">已使用</span>
+                    {% else %}
+                    <span class="badge bg-danger">已过期</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-ticket-perforated" style="font-size: 64px; color: #ccc;"></i>
+    <p class="text-muted mt-3">
+        {% if current_status == 'available' %}
+        暂无可用优惠券
+        {% elif current_status == 'used' %}
+        暂无已使用的优惠券
+        {% else %}
+        暂无已过期的优惠券
+        {% endif %}
+    </p>
+    {% if current_status == 'available' %}
+    <a href="{{ url_for('customer_coupons') }}" class="btn text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        去活动页看看
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

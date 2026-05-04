@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}数据统计 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>数据统计</h2>
+        <p class="text-muted">查看券码核销时段分布和各店铺券码转化率</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">📊 核销时段分布</h5>
+            </div>
+            <div class="card-body">
+                {% if hour_data %}
+                <div class="chart-container" style="height: 300px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">时段</th>
+                                <th style="width: 60px;">数量</th>
+                                <th>分布</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set max_count = hour_data|map(attribute='count')|max %}
+                            {% for item in hour_data %}
+                            <tr>
+                                <td>{{ "%02d:00"|format(item.hour) }}</td>
+                                <td><span class="badge {% if item.count > 0 %}bg-primary{% else %}bg-secondary{% endif %}">{{ item.count }}</span></td>
+                                <td>
+                                    {% if max_count > 0 %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-primary" role="progressbar" 
+                                             style="width: {{ (item.count / max_count * 100) if max_count > 0 else 0 }}%;"
+                                             aria-valuenow="{{ item.count }}" aria-valuemin="0" aria-valuemax="{{ max_count }}">
+                                            {% if item.count > 0 %}{{ item.count }}{% endif %}
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">暂无数据</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-5">暂无核销数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">📈 快速统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">总核销数</span>
+                        <strong>{{ hour_data|sum(attribute='count') }}</strong>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">高峰时段</span>
+                        <strong>
+                            {% set max_hour = hour_data|sort(attribute='count', reverse=True)|first %}
+                            {% if max_hour and max_hour.count > 0 %}
+                            {{ "%02d:00"|format(max_hour.hour) }} ({{ max_hour.count }}次)
+                            {% else %}
+                            -
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">🏪 各店铺券码转化率（我核销的）</h5>
+            </div>
+            <div class="card-body">
+                {% if conversion_data %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>店铺名称</th>
+                                <th>发放券数</th>
+                                <th>我核销数</th>
+                                <th>转化率</th>
+                                <th>转化率排名</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set sorted_data = conversion_data|sort(attribute='rate', reverse=True) %}
+                            {% for item in sorted_data %}
+                            <tr>
+                                <td><strong>{{ item.shop_name }}</strong></td>
+                                <td>{{ item.issued }}</td>
+                                <td>{{ item.redeemed }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                            <div class="progress-bar {% if item.rate >= 50 %}bg-success{% elif item.rate >= 30 %}bg-warning{% else %}bg-secondary{% endif %}" 
+                                                 role="progressbar" style="width: {{ item.rate }}%;"
+                                                 aria-valuenow="{{ item.rate }}" aria-valuemin="0" aria-valuemax="100">
+                                                {{ item.rate }}%
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% set rank = loop.index %}
+                                    {% if rank == 1 %}
+                                    <span class="badge bg-warning text-dark">🥇 第1名</span>
+                                    {% elif rank == 2 %}
+                                    <span class="badge bg-secondary">🥈 第2名</span>
+                                    {% elif rank == 3 %}
+                                    <span class="badge bg-danger">🥉 第3名</span>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">第{{ rank }}名</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-5">暂无核销数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">📋 统计说明</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>核销时段分布</strong>
+                        <p class="text-muted small">显示您店铺在一天中各个小时的核销数量，帮助了解顾客消费高峰时段。</p>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>转化率</strong>
+                        <p class="text-muted small">转化率 = 我核销的数量 / 该店铺发放的总数量 × 100%。越高说明该店铺的券码越受欢迎。</p>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>数据用途</strong>
+                        <p class="text-muted small">根据时段分布调整营业时间和人员安排；根据转化率与高转化率店铺加强合作。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

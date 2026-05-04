@@ -1,0 +1,39 @@
+{% extends "customer/base.html" %}
+
+{% block title %}商家 - 优惠券联盟{% endblock %}
+{% block page_title %}联盟商家{% endblock %}
+
+{% block content %}
+{% if shops %}
+{% for shop in shops %}
+<div class="shop-card">
+    <div class="d-flex justify-content-between align-items-start">
+        <div class="flex-grow-1">
+            <div class="shop-title">{{ shop.name }}</div>
+            <div class="shop-info"><i class="bi bi-geo-alt me-1"></i> {{ shop.address or '暂无地址' }}</div>
+            <div class="shop-info"><i class="bi bi-telephone me-1"></i> {{ shop.phone or '暂无电话' }}</div>
+            <div class="shop-hours"><i class="bi bi-clock me-1"></i> {{ shop.business_hours or '暂无营业时间' }}</div>
+            {% if shop.description %}
+            <div class="shop-info mt-2">{{ shop.description }}</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-shop" style="font-size: 64px; color: #ccc;"></i>
+    <p class="text-muted mt-3">暂无联盟商家</p>
+</div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-info-circle me-2" style="color: #667eea;"></i>关于联盟商家</h6>
+        <p class="text-muted small mb-0">
+            联盟商家之间可以互相发放优惠券，顾客在一家店消费获得的券码，可以到其他联盟商家使用。
+            月底各商家根据核销记录进行结算。
+        </p>
+    </div>
+</div>
+{% endblock %}

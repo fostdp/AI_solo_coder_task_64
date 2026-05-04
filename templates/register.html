@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">店铺注册</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">店铺名称</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="例如：奶茶店A">
+                    </div>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">登录用户名</label>
+                        <input type="text" class="form-control" id="username" name="username" required placeholder="用于登录的账号">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="contact" class="form-label">联系方式</label>
+                        <input type="text" class="form-control" id="contact" name="contact" placeholder="姓名 电话">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">注册</button>
+                </form>
+                <hr>
+                <p class="text-center mb-0">
+                    已有账号？<a href="{{ url_for('login') }}">立即登录</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

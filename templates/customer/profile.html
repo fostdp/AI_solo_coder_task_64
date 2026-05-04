@@ -1,0 +1,78 @@
+{% extends "customer/base.html" %}
+
+{% block title %}我的 - 优惠券联盟{% endblock %}
+{% block page_title %}个人中心{% endblock %}
+
+{% block content %}
+{% if not current_user.is_authenticated or not current_user.nickname %}
+<div class="text-center py-5">
+    <i class="bi bi-person-circle" style="font-size: 64px; color: #ccc;"></i>
+    <p class="text-muted mt-3">登录后查看个人信息</p>
+    <a href="{{ url_for('customer_login') }}" class="btn text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        立即登录
+    </a>
+</div>
+{% else %}
+<div class="user-header" style="border-radius: 0;">
+    <div class="avatar"><i class="bi bi-person"></i></div>
+    <div class="nickname">{{ current_user.nickname or '用户' }}</div>
+    <div class="phone">{{ current_user.phone[:3] + '****' + current_user.phone[7:] }}</div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6">
+        <div class="card text-center py-3">
+            <div class="card-body py-2">
+                <h3 class="mb-0" style="color: #667eea;">{{ total_claimed }}</h3>
+                <small class="text-muted">累计领取</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="card text-center py-3">
+            <div class="card-body py-2">
+                <h3 class="mb-0" style="color: #51cf66;">{{ used_count }}</h3>
+                <small class="text-muted">已使用</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="menu-list">
+    <a href="{{ url_for('customer_my_coupons') }}" class="menu-item">
+        <i class="bi bi-wallet2"></i>
+        <div class="menu-text">我的优惠券</div>
+        <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a href="{{ url_for('customer_coupons') }}" class="menu-item">
+        <i class="bi bi-ticket-perforated"></i>
+        <div class="menu-text">热门活动</div>
+        <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a href="{{ url_for('customer_shops') }}" class="menu-item">
+        <i class="bi bi-shop"></i>
+        <div class="menu-text">联盟商家</div>
+        <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+</div>
+
+<div class="menu-list">
+    <a href="#" class="menu-item">
+        <i class="bi bi-question-circle"></i>
+        <div class="menu-text">帮助中心</div>
+        <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+    <a href="#" class="menu-item">
+        <i class="bi bi-info-circle"></i>
+        <div class="menu-text">关于我们</div>
+        <i class="bi bi-chevron-right menu-arrow"></i>
+    </a>
+</div>
+
+<div class="text-center mt-4 mb-5">
+    <a href="{{ url_for('customer_logout') }}" class="btn btn-outline-danger">
+        <i class="bi bi-box-arrow-right me-1"></i>退出登录
+    </a>
+</div>
+{% endif %}
+{% endblock %}

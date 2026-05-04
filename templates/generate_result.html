@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}生成结果 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">券码生成成功！</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">共生成 <strong>{{ coupons|length }}</strong> 个券码，请记录或打印给顾客。</p>
+                
+                <div class="alert alert-info">
+                    <strong>提示：</strong>这些券码只有在<strong>其他联盟店铺</strong>才能被核销使用，不能在本店铺核销。
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 25%;">券码</th>
+                                <th style="width: 20%;">优惠类型</th>
+                                <th style="width: 20%;">优惠内容</th>
+                                <th style="width: 15%;">使用次数</th>
+                                <th style="width: 20%;">有效期</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for coupon in coupons %}
+                            <tr>
+                                <td class="coupon-code text-center">{{ coupon.code }}</td>
+                                <td>
+                                    {% if coupon.discount_type == 'percentage' %}
+                                    <span class="badge bg-info">折扣</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">满减</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ coupon.get_discount_display() }}</td>
+                                <td>{{ coupon.max_uses }} 次</td>
+                                <td>
+                                    {% if coupon.expires_at %}
+                                    {{ coupon.expires_at.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                    永久有效
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 d-flex gap-3">
+                    <a href="{{ url_for('generate') }}" class="btn btn-outline-primary">继续生成</a>
+                    <a href="{{ url_for('my_coupons') }}" class="btn btn-outline-secondary">查看所有券码</a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-success">返回首页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

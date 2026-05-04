@@ -1,0 +1,44 @@
+{% extends "customer/base.html" %}
+
+{% set hide_nav = True %}
+{% set hide_header = True %}
+
+{% block title %}注册 - 优惠券联盟{% endblock %}
+
+{% block content %}
+<div class="user-header">
+    <div class="avatar"><i class="bi bi-person-plus"></i></div>
+    <div class="nickname">新用户注册</div>
+    <div class="phone">加入优惠券联盟，享受更多优惠</div>
+</div>
+
+<div class="px-4 mt-4">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">手机号</label>
+            <input type="tel" class="form-control" name="phone" required placeholder="请输入手机号" maxlength="11">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">昵称（可选）</label>
+            <input type="text" class="form-control" name="nickname" placeholder="给您起个名字吧">
+        </div>
+        <div class="mb-4">
+            <label class="form-label">设置密码</label>
+            <input type="password" class="form-control" name="password" required placeholder="请设置登录密码">
+        </div>
+        <button type="submit" class="btn btn-lg w-100 text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            注册
+        </button>
+    </form>
+    
+    <div class="text-center mt-4">
+        <p class="text-muted">已有账号？<a href="{{ url_for('customer_login') }}" style="color: #667eea;">立即登录</a></p>
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('customer_index') }}" class="text-decoration-none" style="color: #667eea;">
+            <i class="bi bi-arrow-left"></i> 返回首页
+        </a>
+    </div>
+</div>
+{% endblock %}

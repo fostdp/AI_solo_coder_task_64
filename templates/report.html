@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}结算报表 - 跨店优惠券共享{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>结算报表</h2>
+        <p class="text-muted">查看与各联盟店铺的核销统计，便于月底结算</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">累计发放券码</h5>
+                <h2 class="mb-0">{{ stats.total_issued }}</h2>
+                <small>张</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">我发放的已被核销</h5>
+                <h2 class="mb-0">{{ stats.total_redeemed }}</h2>
+                <small>张（我需要给别家结算）</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">我核销别家的券码</h5>
+                <h2 class="mb-0">{{ stats.total_redeemed_by_me }}</h2>
+                <small>张（别家需要给我结算）</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">💵 我的支出（我发的券被别家核销）</h5>
+            </div>
+            <div class="card-body">
+                {% if my_coupons_redeemed %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>核销店铺</th>
+                                <th>核销数量</th>
+                                <th>关联金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in my_coupons_redeemed %}
+                            <tr>
+                                <td>{{ item.shop_name }}</td>
+                                <td><span class="badge bg-danger">{{ item.count }} 张</span></td>
+                                <td>
+                                    {% if item.total_amount %}
+                                    <strong>¥{{ "%.2f"|format(item.total_amount) }}</strong>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">💰 我的收入（我核销了别家的券）</h5>
+            </div>
+            <div class="card-body">
+                {% if others_coupons_redeemed %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>发券店铺</th>
+                                <th>核销数量</th>
+                                <th>关联金额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in others_coupons_redeemed %}
+                            <tr>
+                                <td>{{ item.shop_name }}</td>
+                                <td><span class="badge bg-success">{{ item.count }} 张</span></td>
+                                <td>
+                                    {% if item.total_amount %}
+                                    <strong>¥{{ "%.2f"|format(item.total_amount) }}</strong>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">联盟店铺列表</h5>
+            </div>
+            <div class="card-body">
+                {% if shops %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>店铺名称</th>
+                                <th>联系人</th>
+                                <th>加入时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for shop in shops %}
+                            <tr>
+                                <td><strong>{{ shop.name }}</strong></td>
+                                <td>{{ shop.contact or '-' }}</td>
+                                <td>{{ shop.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('shop_detail', shop_id=shop.id) }}" class="btn btn-sm btn-outline-primary">查看详情</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无其他联盟店铺</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
